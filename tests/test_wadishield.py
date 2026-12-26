@@ -213,3 +213,39 @@ def test_sheet_dated_and_hash_binds_inputs():
     h1 = re.search(r"Audit hash ([0-9a-f]+)", html).group(1)
     h2 = re.search(r"Audit hash ([0-9a-f]+)", html2).group(1)
     assert h1 != h2
+
+# --- 0.5.0 sheet contract ---
+from wadishield.report import SheetContractError
+
+def _sheet_record():
+    from wadishield.model import assess
+    from wadishield.policy import decide
+    rain = [0] * 14 + [4, 8, 12, 6, 10, 18, 35]
+    res = assess(rain, None, 200, 250.0, 0.15)
+    return res, decide(res["probability"], _model()["acc"]["delta"])
+
+def test_sheet_refuses_verdict_contradicting_numbers():
+    res, dec = _sheet_record()
+    with pytest.raises(SheetContractError, match="tier"):
+        render_sheet(dict(res, probability=0.9, safety_bound=0.95),
+                     dict(dec, tier="OPEN", close=False), "Wadi")
+    with pytest.raises(SheetContractError, match="safety_bound"):
+        render_sheet(dict(res, safety_bound=0.01), dec, "Wadi")
+    with pytest.raises(SheetContractError, match="close"):
+        render_sheet(res, dict(dec, close=False), "Wadi")
+
+def test_sheet_refuses_bad_threshold_cost_and_date():
+    res, dec = _sheet_record()
+    with pytest.raises(SheetContractError, match="threshold"):
+        render_sheet(res, dict(dec, threshold=9.99), "Wadi")
+    with pytest.raises(SheetContractError, match="cost_ratio"):
+        render_sheet(res, dict(dec, cost_ratio=1.0), "Wadi")
+    with pytest.raises(SheetContractError, match="issued_at"):
+        render_sheet(res, dec, "Wadi", issued_at="1999-01-01")
+    with pytest.raises(SheetContractError, match="place"):
+        render_sheet(res, dec, "")
+
+def test_sheet_clean_record_still_prints():
+    res, dec = _sheet_record()
+    html = render_sheet(res, dec, "Wadi X", issued_at="2026-12-26 20:00 UTC")
+    assert "CLOSE THE CROSSING" in html and "46.5%" in html
