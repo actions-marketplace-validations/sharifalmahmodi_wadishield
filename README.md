@@ -112,6 +112,28 @@ rerun with `scripts/artifact_integrity_benchmark.py`.
 ![Artifact integrity](docs/screenshots/06-artifact-integrity.png)
 *Rendering of real benchmark output (docs/artifact-integrity.json).*
 
+## 0.5.0 — the sheet must agree with its own numbers
+
+Inputs (0.2.0), window/parsing (0.3.0) and the model artifact (0.4.0) were
+validated, but the printed decision record was trusted. Measured live on
+0.4.0 with 20 inconsistent/invalid records: **17 printed a sheet and 3
+crashed unnamed** — including **"CROSSING OPEN" at probability 0.9**, CLOSE
+at p=0.001, a 999% threshold, a safety bound below the probability, a
+backdated `issued_at`, and a bare `KeyError` for a missing model version.
+0.5.0 validates the whole record before printing (`SheetContractError`):
+tier/close/probability/bound/threshold/cost-ratio must be mutually
+consistent with `decide()` semantics, features must be finite numbers,
+place/model/trained-basins/assumption counters well-formed, and a supplied
+`issued_at` must be a real `%Y-%m-%d %H:%M UTC` timestamp. The fixed grid
+refuses 20/20 by field name; the clean sheet is unchanged (p=0.4647, CLOSE).
+Declared residual: a fully self-consistent fabricated record still prints —
+the sheet is evidence, not a signature. Evidence:
+[docs/sheet-contract.json](docs/sheet-contract.json), rerun with
+`scripts/sheet_contract_benchmark.py`.
+
+![Sheet contract](docs/screenshots/07-sheet-contract.png)
+*Rendering of real benchmark output (docs/sheet-contract.json).*
+
 ## How it works
 - **Modified known algorithm:** SCS Curve Number runoff with CN driven by a
   Wadi Memory Index (evaporation-decayed antecedent rain) — dry beds absorb,

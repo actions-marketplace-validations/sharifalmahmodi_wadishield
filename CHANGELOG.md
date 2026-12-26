@@ -1,4 +1,15 @@
 # Changelog
+## 0.5.0 — 2026-12-26
+Sheet contract: render_sheet validates the whole decision record before
+printing (SheetContractError by field name) — tier/close/probability/
+safety-bound/threshold/cost-ratio mutually consistent with decide()
+semantics, finite feature values, well-formed place/model_version/
+trained_basins/assumption counters, issued_at a real "%Y-%m-%d %H:%M UTC"
+timestamp. Measured live on 0.4.0: 17/20 inconsistent records printed
+(including CROSSING OPEN at p=0.9) and 3 crashed unnamed; fixed grid
+refuses 20/20, clean sheet unchanged (p=0.4647 CLOSE). Residual declared:
+a fully self-consistent fabricated record still prints. Also fixed stale
+__version__/CITATION version (0.3.0) to match the release.
 ## 0.4.0 — 2026-12-25
 Artifact & sheet integrity contract: model.json validated on load (schema,
 exact feature order vs FEATURE_NAMES, finite parameters, positive Platt
