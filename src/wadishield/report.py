@@ -1,28 +1,113 @@
-"""English + Arabic RTL crossing sheets. Deterministic, offline, no external assets."""
+"""English + Arabic RTL crossing sheets. Deterministic, offline, no external assets.
+
+0.5.0 sheet contract: the whole decision record is validated before printing.
+Tier, close flag, probability, safety bound, threshold and cost ratio must be
+mutually consistent with decide() semantics; features must be finite numbers;
+place/model_version/trained_basins/assumption counters must be well-formed;
+a supplied issued_at must be a real "%Y-%m-%d %H:%M UTC" timestamp. Measured
+cost of the old trusting sheet: docs/sheet-contract.json (an OPEN verdict
+printed at p=0.9; 17/20 inconsistent records printed, 3 crashed unnamed).
+"""
 from __future__ import annotations
 import datetime, hashlib, html, json, math
+
+class SheetContractError(ValueError):
+    """Decision record violates the sheet contract; message names the field."""
+
+def _num(name, v):
+    if isinstance(v, bool) or not isinstance(v, (int, float)) \
+            or not math.isfinite(v):
+        raise SheetContractError(f"{name}={v!r} is not a finite number")
+    return float(v)
+
+def _validate_record(result, decision, place, issued_at):
+    if not isinstance(result, dict) or not isinstance(decision, dict):
+        raise SheetContractError("result and decision must be objects")
+    for k in ("probability", "safety_bound", "features", "model_version",
+              "trained_basins"):
+        if k not in result:
+            raise SheetContractError(f"result is missing {k!r}")
+    for k in ("close", "threshold", "cost_ratio"):
+        if k not in decision:
+            raise SheetContractError(f"decision is missing {k!r}")
+    if not isinstance(place, str) or not place.strip():
+        raise SheetContractError(f"place={place!r} must be a non-empty string")
+    p = _num("probability", result["probability"])
+    b = _num("safety_bound", result["safety_bound"])
+    thr = _num("threshold", decision["threshold"])
+    ratio = _num("cost_ratio", decision["cost_ratio"])
+    if not 0.0 <= p <= 1.0:
+        raise SheetContractError(f"probability={p} outside [0, 1]")
+    if not 0.0 <= b <= 1.0:
+        raise SheetContractError(f"safety_bound={b} outside [0, 1]")
+    if b < p:
+        raise SheetContractError(
+            f"safety_bound={b} is below probability={p}; the bound must "
+            "inflate, never deflate, the danger estimate")
+    if not 0.0 < thr < 1.0:
+        raise SheetContractError(f"threshold={thr} outside (0, 1)")
+    if ratio <= 0:
+        raise SheetContractError(f"cost_ratio={ratio} must be > 0")
+    if abs(thr - 1.0 / (1.0 + ratio)) > 1e-3:  # rounding tolerance
+        raise SheetContractError(
+            f"threshold={thr} inconsistent with cost_ratio={ratio} "
+            f"(Bayes threshold would be {1.0 / (1.0 + ratio):.6f})")
+    tier = decision.get("tier", "CLOSE" if decision["close"] else "OPEN")
+    if tier not in ("CLOSE", "WATCH", "OPEN"):
+        raise SheetContractError(f"tier={tier!r} must be CLOSE, WATCH or OPEN")
+    if not isinstance(decision["close"], bool):
+        raise SheetContractError(
+            f"close={decision['close']!r} must be a boolean")
+    if decision["close"] != (tier == "CLOSE"):
+        raise SheetContractError(
+            f"close={decision['close']} contradicts tier={tier!r}")
+    expected = "CLOSE" if p >= thr else ("WATCH" if b >= thr else "OPEN")
+    if tier != expected:
+        raise SheetContractError(
+            f"tier={tier!r} contradicts its own numbers: probability={p}, "
+            f"safety_bound={b}, threshold={thr} imply {expected!r}")
+    feats = result["features"]
+    if not isinstance(feats, dict) or not feats:
+        raise SheetContractError("features must be a non-empty object")
+    for k, v in feats.items():
+        _num(f"features[{k!r}]", v)
+    if not isinstance(result["model_version"], str) \
+            or not result["model_version"].strip():
+        raise SheetContractError(
+            f"model_version={result['model_version']!r} must be a "
+            "non-empty string")
+    tb = result["trained_basins"]
+    if isinstance(tb, bool) or not isinstance(tb, int) or tb <= 0:
+        raise SheetContractError(
+            f"trained_basins={tb!r} must be a positive integer")
+    for k in ("assumed_dry_days", "days_ignored"):
+        v = result.get(k)
+        if v is not None and (isinstance(v, bool)
+                              or not isinstance(v, int) or v < 0):
+            raise SheetContractError(f"{k}={v!r} must be a non-negative integer")
+    v = result.get("et0_assumed")
+    if v is not None and not isinstance(v, bool):
+        raise SheetContractError(f"et0_assumed={v!r} must be a boolean")
+    if issued_at is not None:
+        try:
+            datetime.datetime.strptime(issued_at, "%Y-%m-%d %H:%M UTC")
+        except (TypeError, ValueError):
+            raise SheetContractError(
+                f"issued_at={issued_at!r} must match "
+                "'%Y-%m-%d %H:%M UTC'")
+    return tier
 
 def audit_hash(payload: dict) -> str:
     return hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()[:16]
 
 def render_sheet(result: dict, decision: dict, place: str = "Wadi crossing",
                  issued_at: str | None = None) -> str:
-    tier = decision.get("tier", "CLOSE" if decision["close"] else "OPEN")
+    tier = _validate_record(result, decision, place, issued_at)
     verdicts = {"CLOSE": ("CLOSE THE CROSSING", "أغلقوا المعبر", "#b3261e"),
                 "WATCH": ("WATCH — PREPARE TO CLOSE", "حذر — استعدوا للإغلاق", "#b26a00"),
                 "OPEN": ("CROSSING OPEN", "المعبر مفتوح", "#137333")}
-    if tier not in verdicts:
-        raise ValueError(f"tier={tier!r} must be CLOSE, WATCH or OPEN")
     verdict_en, verdict_ar, color = verdicts[tier]
     p, b = result["probability"], result["safety_bound"]
-    for _n, _v in (("probability", p), ("safety_bound", b),
-                   ("threshold", decision["threshold"]),
-                   ("cost_ratio", decision["cost_ratio"])):
-        if isinstance(_v, bool) or not isinstance(_v, (int, float)) \
-                or not math.isfinite(_v):
-            raise ValueError(f"{_n}={_v!r} is not finite")
-    if not 0.0 <= p <= 1.0 or not 0.0 <= b <= 1.0:
-        raise ValueError("probability/safety_bound outside [0, 1]")
     _notes = []
     if result.get("assumed_dry_days"):
         _notes.append(f"{result['assumed_dry_days']} antecedent day(s) were "
