@@ -1,0 +1,106 @@
+{
+  "release": "0.5.0",
+  "legacy_0.4.0_measured_live": {
+    "records": 20,
+    "printed": 17,
+    "unnamed_crashes": 3,
+    "worst": "CROSSING OPEN printed at probability 0.9; CLOSE printed at p=0.001; threshold 999% printed; backdated issued_at accepted; missing model_version crashed with bare KeyError"
+  },
+  "fixed": {
+    "records": 20,
+    "refused_by_name": 20,
+    "rows": [
+      {
+        "case": "tier OPEN at p=0.9",
+        "fixed": "refused: tier='OPEN' contradicts its own numbers: probability=0.9, safety_bound=0.95, threshold=0.047619047619047616 imply 'CLOSE'"
+      },
+      {
+        "case": "tier CLOSE at p=0.001",
+        "fixed": "refused: tier='CLOSE' contradicts its own numbers: probability=0.001, safety_bound=0.01, threshold=0.047619047619047616 imply 'OPEN'"
+      },
+      {
+        "case": "safety_bound below probability",
+        "fixed": "refused: safety_bound=0.01 is below probability=0.4647006538601941; the bound must inflate, never deflate, the danger estimate"
+      },
+      {
+        "case": "threshold 9.99",
+        "fixed": "refused: threshold=9.99 outside (0, 1)"
+      },
+      {
+        "case": "threshold -0.5",
+        "fixed": "refused: threshold=-0.5 outside (0, 1)"
+      },
+      {
+        "case": "cost_ratio -5",
+        "fixed": "refused: cost_ratio=-5.0 must be > 0"
+      },
+      {
+        "case": "cost_ratio inconsistent with threshold",
+        "fixed": "refused: threshold=0.047619047619047616 inconsistent with cost_ratio=1.0 (Bayes threshold would be 0.500000)"
+      },
+      {
+        "case": "close contradicts tier",
+        "fixed": "refused: close=False contradicts tier='CLOSE'"
+      },
+      {
+        "case": "WATCH although p>=threshold",
+        "fixed": "refused: tier='WATCH' contradicts its own numbers: probability=0.4647006538601941, safety_bound=0.5051655605379282, threshold=0.047619047619047616 imply 'CLOSE'"
+      },
+      {
+        "case": "feature NaN",
+        "fixed": "refused: features['rain_1d']=nan is not a finite number"
+      },
+      {
+        "case": "feature string",
+        "fixed": "refused: features['rain_1d']='wet' is not a finite number"
+      },
+      {
+        "case": "features empty",
+        "fixed": "refused: features must be a non-empty object"
+      },
+      {
+        "case": "missing model_version",
+        "fixed": "refused: result is missing 'model_version'"
+      },
+      {
+        "case": "trained_basins -3",
+        "fixed": "refused: trained_basins=-3 must be a positive integer"
+      },
+      {
+        "case": "assumed_dry_days -2",
+        "fixed": "refused: assumed_dry_days=-2 must be a non-negative integer"
+      },
+      {
+        "case": "et0_assumed 'false' string",
+        "fixed": "refused: et0_assumed='false' must be a boolean"
+      },
+      {
+        "case": "place empty",
+        "fixed": "refused: place='' must be a non-empty string"
+      },
+      {
+        "case": "place int",
+        "fixed": "refused: place=42 must be a non-empty string"
+      },
+      {
+        "case": "issued_at backdated format",
+        "fixed": "refused: issued_at='1999-01-01' must match '%Y-%m-%d %H:%M UTC'"
+      },
+      {
+        "case": "issued_at garbage",
+        "fixed": "refused: issued_at='yesterday-ish' must match '%Y-%m-%d %H:%M UTC'"
+      }
+    ]
+  },
+  "clean_control": {
+    "probability": 0.4647,
+    "safety_bound": 0.5052,
+    "tier": "CLOSE",
+    "verdict": "CLOSE THE CROSSING"
+  },
+  "residuals": [
+    "a fully self-consistent fabricated record still prints (the sheet is evidence, not a signature)",
+    "extra keys in result/decision are ignored",
+    "threshold/cost_ratio consistency allows 1e-3 rounding"
+  ]
+}
