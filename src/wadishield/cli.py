@@ -36,10 +36,45 @@ def main(argv=None) -> int:
     a.add_argument("--fail-on-close", action="store_true", help="exit 2 when decision is CLOSE (CI/automation gate)")
     b = sub.add_parser("backtest", help="score a CSV with rain_1d.. columns? see examples/")
     b.add_argument("csv")
+    g = sub.add_parser("gate", help="CI gate: candidate scenario must not weaken crossing protection vs baseline (identical storm)")
+    g.add_argument("--baseline", required=True, help="baseline scenario JSON")
+    g.add_argument("--candidate", required=True, help="candidate scenario JSON")
+    g.add_argument("--max-tier-drop", type=int, default=0)
+    g.add_argument("--max-threshold-increase-pp", type=float, default=1.0)
+    g.add_argument("--max-bound-drop-pp", type=float, default=2.0)
+    g.add_argument("--allow-protective-change", action="store_true",
+                   help="do not fail on named protective weakenings "
+                        "(tier/threshold/bound limits still apply)")
+    g.add_argument("--format", choices=("text", "json"), default="text")
     sub.add_parser("info", help="model card summary")
     args = ap.parse_args(argv)
     if args.cmd == "info":
         m = model(); print(json.dumps({k: m[k] for k in ("version","trained_basins","acc","danger_definition","sha256")}, indent=2)); return 0
+    if args.cmd == "gate":
+        from .gate import compare_scenarios, load_scenario
+        try:
+            result = compare_scenarios(
+                load_scenario(args.baseline), load_scenario(args.candidate),
+                max_tier_drop=args.max_tier_drop,
+                max_threshold_increase_pp=args.max_threshold_increase_pp,
+                max_bound_drop_pp=args.max_bound_drop_pp,
+                allow_protective_change=args.allow_protective_change)
+        except ValueError as exc:
+            print(f"gate refusal: {exc}", file=sys.stderr); return 3
+        if args.format == "json":
+            print(json.dumps(result, indent=2, ensure_ascii=False))
+        else:
+            b, c = result["baseline"], result["candidate"]
+            print(f"baseline : tier={b['tier']} p={b['probability']} "
+                  f"bound={b['safety_bound']} threshold={b['threshold']} "
+                  f"cost_ratio={b['cost_ratio']:g}")
+            print(f"candidate: tier={c['tier']} p={c['probability']} "
+                  f"bound={c['safety_bound']} threshold={c['threshold']} "
+                  f"cost_ratio={c['cost_ratio']:g}")
+            for v in result["violations"]:
+                print(f"VIOLATION: {v}")
+            print("GATE PASS" if result["passed"] else "GATE FAIL")
+        return 0 if result["passed"] else 1
     if args.cmd == "backtest":
         rows = list(csv.DictReader(open(args.csv, encoding="utf-8")))
         print(f"{len(rows)} rows; columns: {', '.join(rows[0].keys()) if rows else '-'}")
