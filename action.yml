@@ -1,5 +1,9 @@
 name: WadiShield crossing gate
-description: Fail a workflow when a wadi crossing assessment says CLOSE, or when a candidate scenario weakens crossing protection vs a baseline.
+description: "Fail a workflow when a wadi crossing says CLOSE, or a candidate scenario weakens crossing protection vs baseline."
+author: "Sharif Ahmed Mohammed Musaed AL-MAHMODI"
+branding:
+  icon: cloud-rain
+  color: blue
 inputs:
   rain: {description: "Daily rain mm oldest..newest comma-separated (assess mode)", required: false}
   area-km2: {description: "Basin area km2", default: "250"}
