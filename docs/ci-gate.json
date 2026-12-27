@@ -1,0 +1,70 @@
+{
+ "legacy_0.5.0_measured": {
+  "gate_command": "invalid choice, exit 2",
+  "storm_p": 0.4647,
+  "cost_20": "CLOSE, --fail-on-close exit 2",
+  "cost_1": "WATCH, exit 0 even with --fail-on-close",
+  "cost_0.8": "OPEN, exit 0 even with --fail-on-close"
+ },
+ "identical": {
+  "passed": true,
+  "violations": [],
+  "baseline": {
+   "probability": 0.5567,
+   "safety_bound": 0.5971,
+   "tier": "CLOSE",
+   "close": true,
+   "threshold": 0.0476,
+   "cost_ratio": 20.0,
+   "et0_assumed": false,
+   "assumed_dry_days": 0
+  },
+  "candidate": {
+   "probability": 0.5567,
+   "safety_bound": 0.5971,
+   "tier": "CLOSE",
+   "close": true,
+   "threshold": 0.0476,
+   "cost_ratio": 20.0,
+   "et0_assumed": false,
+   "assumed_dry_days": 0
+  }
+ },
+ "regressed": {
+  "passed": false,
+  "violations": [
+   "protective change: cost_ratio lowered 20->1 (missed flood priced cheaper; Bayes threshold rises)",
+   "protective change: measured ET0 dropped to assumed series",
+   "tier downgrade CLOSE->WATCH on the identical storm (drop 1 > 0)",
+   "closure threshold 0.0476->0.5 (+45.24pp > 1.0pp)",
+   "safety bound 0.5971->0.5052 (-9.19pp > 2.0pp)"
+  ],
+  "baseline": {
+   "probability": 0.5567,
+   "safety_bound": 0.5971,
+   "tier": "CLOSE",
+   "close": true,
+   "threshold": 0.0476,
+   "cost_ratio": 20.0,
+   "et0_assumed": false,
+   "assumed_dry_days": 0
+  },
+  "candidate": {
+   "probability": 0.4647,
+   "safety_bound": 0.5052,
+   "tier": "WATCH",
+   "close": false,
+   "threshold": 0.5,
+   "cost_ratio": 1.0,
+   "et0_assumed": true,
+   "assumed_dry_days": 0
+  }
+ },
+ "refusals_by_name": {
+  "different_rain": "baseline and candidate rain differ; the gate compares decision configurations on the identical storm, basin and day only",
+  "different_place": "baseline and candidate place differ; the gate compares decision configurations on the identical storm, basin and day only",
+  "different_et0_values": "baseline and candidate et0 differ; measured ET0 is storm data, not configuration (dropping it is the weakening the gate names)",
+  "different_area": "baseline and candidate area_km2 differ; the gate compares decision configurations on the identical storm, basin and day only"
+ },
+ "residual": "Policy gate over one crossing scenario; thresholds are operator choice. Headline LOBO metrics unchanged, not re-run."
+}
