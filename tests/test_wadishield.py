@@ -249,3 +249,29 @@ def test_sheet_clean_record_still_prints():
     res, dec = _sheet_record()
     html = render_sheet(res, dec, "Wadi X", issued_at="2026-12-26 20:00 UTC")
     assert "CLOSE THE CROSSING" in html and "46.5%" in html
+
+def test_gate_passes_identical_and_fails_weakened():
+    from wadishield.gate import compare_scenarios, load_scenario
+    base = load_scenario(os.path.join(os.path.dirname(__file__), "..",
+                                      "examples", "ci-gate", "baseline.json"))
+    regr = load_scenario(os.path.join(os.path.dirname(__file__), "..",
+                                      "examples", "ci-gate", "regressed.json"))
+    ok = compare_scenarios(base, dict(base))
+    assert ok["passed"] and ok["baseline"]["tier"] == "CLOSE"
+    bad = compare_scenarios(base, regr)
+    assert not bad["passed"]
+    assert bad["candidate"]["tier"] == "WATCH"
+    joined = " ".join(bad["violations"])
+    assert "cost_ratio lowered" in joined and "ET0 dropped" in joined
+    assert "tier downgrade CLOSE->WATCH" in joined
+
+def test_gate_refuses_different_storm_and_missing_file():
+    import pytest
+    from wadishield.gate import compare_scenarios, load_scenario
+    base = load_scenario(os.path.join(os.path.dirname(__file__), "..",
+                                      "examples", "ci-gate", "baseline.json"))
+    other = dict(base, rain=[0.0] * 21)
+    with pytest.raises(InputContractError, match="rain differ"):
+        compare_scenarios(base, other)
+    with pytest.raises(InputContractError, match="not found"):
+        load_scenario("examples/ci-gate/does-not-exist.json")
