@@ -13,3 +13,21 @@ jobs:
       - run: python -m pytest tests -q
       - run: wadishield assess --rain 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,8,20,35,28,40 --area-km2 250 --aridity 0.15
       - run: "! wadishield assess --rain 0,0,0,2,8,20,35 --area-km2 250 --aridity 0.15"
+  crossing-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Gate passes identical scenario (shipped action)
+        uses: ./
+        with:
+          baseline: examples/ci-gate/baseline.json
+          candidate: examples/ci-gate/baseline.json
+      - name: Gate fails weakened scenario
+        run: |
+          pip install .
+          if wadishield gate --baseline examples/ci-gate/baseline.json \
+               --candidate examples/ci-gate/regressed.json; then
+            echo "regressed scenario unexpectedly passed"; exit 1
+          fi
