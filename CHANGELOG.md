@@ -1,4 +1,19 @@
 # Changelog
+## 0.6.0 — 2026-12-27
+CI crossing-safety gate: `wadishield gate --baseline --candidate`
+assesses both scenarios on the identical storm/basin/day (differences
+refused by name, exit 3) and fails (exit 1) naming protective
+weakenings (cost_ratio lowered, measured ET0 dropped,
+assume_dry_history newly declared) plus tier downgrade,
+closure-threshold rise >1pp or safety-bound drop >2pp. Measured live
+on 0.5.0: cost_ratio 20->1 downgraded the storm example CLOSE->WATCH
+with exit 0 even under --fail-on-close (0.8 -> OPEN, exit 0); no gate
+command existed. Fixtures: identical passes (CLOSE p=0.5567 bound
+0.5971), weakened fails with five named violations. Composite action
+gains gate mode; CI runs the shipped action passing and asserts the
+weakened pair exits 1. Residual declared: policy gate over one
+crossing scenario, operator thresholds. Headline metrics unchanged,
+declared not re-run. Evidence: docs/ci-gate.json.
 ## 0.5.0 — 2026-12-26
 Sheet contract: render_sheet validates the whole decision record before
 printing (SheetContractError by field name) — tier/close/probability/

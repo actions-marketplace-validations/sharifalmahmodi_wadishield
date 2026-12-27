@@ -1,13 +1,19 @@
 name: WadiShield crossing gate
-description: Fail a workflow when a wadi crossing assessment says CLOSE.
+description: Fail a workflow when a wadi crossing assessment says CLOSE, or when a candidate scenario weakens crossing protection vs a baseline.
 inputs:
-  rain: {description: "Daily rain mm oldest..newest comma-separated", required: true}
+  rain: {description: "Daily rain mm oldest..newest comma-separated (assess mode)", required: false}
   area-km2: {description: "Basin area km2", default: "250"}
   aridity: {description: "Precip/PET ratio", default: "0.15"}
+  baseline: {description: "Baseline scenario JSON (gate mode; with candidate)", required: false}
+  candidate: {description: "Candidate scenario JSON (gate mode; with baseline)", required: false}
 runs:
   using: composite
   steps:
     - shell: bash
       run: |
         pip install "${{ github.action_path }}"
-        wadishield assess --rain "${{ inputs.rain }}" --area-km2 "${{ inputs.area-km2 }}" --aridity "${{ inputs.aridity }}" --fail-on-close
+        if [ -n "${{ inputs.baseline }}" ]; then
+          wadishield gate --baseline "${{ inputs.baseline }}" --candidate "${{ inputs.candidate }}"
+        else
+          wadishield assess --rain "${{ inputs.rain }}" --area-km2 "${{ inputs.area-km2 }}" --aridity "${{ inputs.aridity }}" --fail-on-close
+        fi

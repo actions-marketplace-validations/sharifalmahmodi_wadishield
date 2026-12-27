@@ -134,6 +134,34 @@ the sheet is evidence, not a signature. Evidence:
 ![Sheet contract](docs/screenshots/07-sheet-contract.png)
 *Rendering of real benchmark output (docs/sheet-contract.json).*
 
+## 0.6.0 — a config change must not silently open the crossing
+
+`assess --fail-on-close` judges one configuration; it cannot see a
+*regression*. Measured live on 0.5.0 with the storm example (p=0.4647):
+lowering `--cost-ratio` 20→1 raised the Bayes threshold 0.0476→0.5 and
+downgraded **CLOSE→WATCH with exit 0** even under `--fail-on-close`;
+0.8 gave OPEN, also exit 0. 0.6.0 adds
+`wadishield gate --baseline B.json --candidate C.json`: both scenarios
+are assessed on the **identical storm, basin and day** (any difference
+refused by name, exit 3), and the gate fails (exit 1) naming each
+protective weakening — cost ratio lowered, measured ET0 dropped to the
+assumed series, `assume_dry_history` newly declared — plus tier
+downgrade, closure-threshold rise (>1pp) or safety-bound drop (>2pp)
+beyond operator thresholds. Shipped fixtures: identical scenario passes
+(CLOSE, p=0.5567, bound 0.5971); the weakened candidate (cost 20→1, ET0
+dropped) fails with five named violations (CLOSE→WATCH, threshold
++45.24pp, bound −9.19pp). The composite GitHub Action gains the same
+gate mode (`baseline:`/`candidate:` inputs; assess mode unchanged), and
+CI runs the shipped action on the passing pair and asserts the weakened
+pair exits 1. Declared residual: a policy gate over one crossing
+scenario; thresholds are operator choice. Headline LOBO metrics
+unchanged, declared not re-run. Evidence:
+[docs/ci-gate.json](docs/ci-gate.json), rerun with
+`scripts/ci_gate_benchmark.py`.
+
+![CI gate](docs/screenshots/08-ci-gate.png)
+*Rendering of real gate output (docs/ci-gate.json).*
+
 ## How it works
 - **Modified known algorithm:** SCS Curve Number runoff with CN driven by a
   Wadi Memory Index (evaporation-decayed antecedent rain) — dry beds absorb,
