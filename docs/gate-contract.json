@@ -1,0 +1,161 @@
+{
+ "legacy_0.6.0_measured": {
+  "regressed_control": "fail, 5 violations",
+  "full_disarm_nan_nan_inf_string_false": "pass, 0 violations",
+  "allow_protective_change_string_false": "fail, 3 violations (both protective weakenings silently suppressed)",
+  "single_nan_or_inf_threshold": "fail, 4 violations (that check silently removed, no refusal)",
+  "string_thresholds": "unnamed TypeError (all three)",
+  "max_tier_drop_true": "acted as 1 (tier violation gone)",
+  "max_tier_drop_1.0_float": "accepted",
+  "cli_single_nan": "exit 1 (check silently disarmed)",
+  "cli_full_disarm": "GATE PASS, exit 0"
+ },
+ "fixed_0.7.0": {
+  "B1_invalid_params": {
+   "max_tier_drop_nan": {
+    "outcome": "refused",
+    "error": "max_tier_drop=nan must be an integer >= 0"
+   },
+   "max_tier_drop_inf": {
+    "outcome": "refused",
+    "error": "max_tier_drop=inf must be an integer >= 0"
+   },
+   "max_tier_drop_negative": {
+    "outcome": "refused",
+    "error": "max_tier_drop=-1 must be an integer >= 0"
+   },
+   "max_tier_drop_float": {
+    "outcome": "refused",
+    "error": "max_tier_drop=1.0 must be an integer >= 0"
+   },
+   "max_tier_drop_bool": {
+    "outcome": "refused",
+    "error": "max_tier_drop=True must be an integer >= 0"
+   },
+   "max_tier_drop_string": {
+    "outcome": "refused",
+    "error": "max_tier_drop='0' must be an integer >= 0"
+   },
+   "max_threshold_increase_pp_nan": {
+    "outcome": "refused",
+    "error": "max_threshold_increase_pp=nan must be a finite number >= 0"
+   },
+   "max_threshold_increase_pp_inf": {
+    "outcome": "refused",
+    "error": "max_threshold_increase_pp=inf must be a finite number >= 0"
+   },
+   "max_threshold_increase_pp_negative": {
+    "outcome": "refused",
+    "error": "max_threshold_increase_pp=-1.0 must be a finite number >= 0"
+   },
+   "max_threshold_increase_pp_string": {
+    "outcome": "refused",
+    "error": "max_threshold_increase_pp='50' must be a finite number >= 0"
+   },
+   "max_threshold_increase_pp_bool": {
+    "outcome": "refused",
+    "error": "max_threshold_increase_pp=True must be a finite number >= 0"
+   },
+   "max_bound_drop_pp_nan": {
+    "outcome": "refused",
+    "error": "max_bound_drop_pp=nan must be a finite number >= 0"
+   },
+   "max_bound_drop_pp_inf": {
+    "outcome": "refused",
+    "error": "max_bound_drop_pp=inf must be a finite number >= 0"
+   },
+   "max_bound_drop_pp_negative": {
+    "outcome": "refused",
+    "error": "max_bound_drop_pp=-1.0 must be a finite number >= 0"
+   },
+   "max_bound_drop_pp_string": {
+    "outcome": "refused",
+    "error": "max_bound_drop_pp='10' must be a finite number >= 0"
+   },
+   "max_bound_drop_pp_bool": {
+    "outcome": "refused",
+    "error": "max_bound_drop_pp=True must be a finite number >= 0"
+   },
+   "allow_protective_change_string_false": {
+    "outcome": "refused",
+    "error": "allow_protective_change='false' must be true/false"
+   },
+   "allow_protective_change_int": {
+    "outcome": "refused",
+    "error": "allow_protective_change=1 must be true/false"
+   },
+   "allow_protective_change_none": {
+    "outcome": "refused",
+    "error": "allow_protective_change=None must be true/false"
+   },
+   "full_disarm_0.6.0": {
+    "outcome": "refused",
+    "error": "max_tier_drop=nan must be an integer >= 0"
+   }
+  },
+  "B2_cli": {
+   "max_threshold_increase_pp_nan": {
+    "exit": 3,
+    "output": "gate refusal: max_threshold_increase_pp=nan must be a finite number >= 0"
+   },
+   "max_threshold_increase_pp_inf": {
+    "exit": 3,
+    "output": "gate refusal: max_threshold_increase_pp=inf must be a finite number >= 0"
+   },
+   "max_bound_drop_pp_nan": {
+    "exit": 3,
+    "output": "gate refusal: max_bound_drop_pp=nan must be a finite number >= 0"
+   },
+   "max_bound_drop_pp_inf": {
+    "exit": 3,
+    "output": "gate refusal: max_bound_drop_pp=inf must be a finite number >= 0"
+   },
+   "max_tier_drop_negative": {
+    "exit": 3,
+    "output": "gate refusal: max_tier_drop=-1 must be an integer >= 0"
+   },
+   "max_threshold_increase_pp_negative": {
+    "exit": 3,
+    "output": "gate refusal: max_threshold_increase_pp=-1.0 must be a finite number >= 0"
+   },
+   "full_disarm_0.6.0": {
+    "exit": 3,
+    "output": "gate refusal: max_threshold_increase_pp=nan must be a finite number >= 0"
+   }
+  },
+  "B3_controls": {
+   "identical": {
+    "outcome": "pass",
+    "violations": []
+   },
+   "regressed": {
+    "outcome": "fail",
+    "violations": [
+     "protective change: cost_ratio lowered 20->1 (missed flood priced cheaper; Bayes threshold rises)",
+     "protective change: measured ET0 dropped to assumed series",
+     "tier downgrade CLOSE->WATCH on the identical storm (drop 1 > 0)",
+     "closure threshold 0.0476->0.5 (+45.24pp > 1.0pp)",
+     "safety bound 0.5971->0.5052 (-9.19pp > 2.0pp)"
+    ]
+   },
+   "allow_protective_change_true": {
+    "outcome": "fail",
+    "violations": [
+     "tier downgrade CLOSE->WATCH on the identical storm (drop 1 > 0)",
+     "closure threshold 0.0476->0.5 (+45.24pp > 1.0pp)",
+     "safety bound 0.5971->0.5052 (-9.19pp > 2.0pp)"
+    ]
+   },
+   "explicit_large_finite": {
+    "outcome": "pass",
+    "violations": []
+   }
+  },
+  "bars": {
+   "B1_invalid_params_all_refused_by_name": true,
+   "B2_cli_exit_3": true,
+   "B3_controls_unchanged": true
+  },
+  "residual": "Explicit large finite thresholds remain an operator choice and can still pass a weakened candidate when the operator declares them; invalid values can no longer do it silently. Headline LOBO metrics unchanged, not re-run."
+ }
+}
