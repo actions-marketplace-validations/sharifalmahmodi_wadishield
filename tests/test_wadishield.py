@@ -275,3 +275,62 @@ def test_gate_refuses_different_storm_and_missing_file():
         compare_scenarios(base, other)
     with pytest.raises(InputContractError, match="not found"):
         load_scenario("examples/ci-gate/does-not-exist.json")
+
+def test_gate_invalid_params_refused_by_name():
+    import math
+    import pytest
+    from wadishield.gate import compare_scenarios, load_scenario
+    root = os.path.join(os.path.dirname(__file__), "..", "examples",
+                        "ci-gate")
+    base = load_scenario(os.path.join(root, "baseline.json"))
+    regr = load_scenario(os.path.join(root, "regressed.json"))
+    for kw, name in [
+            ({"max_tier_drop": math.nan}, "max_tier_drop"),
+            ({"max_tier_drop": -1}, "max_tier_drop"),
+            ({"max_tier_drop": 1.0}, "max_tier_drop"),
+            ({"max_tier_drop": True}, "max_tier_drop"),
+            ({"max_threshold_increase_pp": math.inf},
+             "max_threshold_increase_pp"),
+            ({"max_threshold_increase_pp": "50"},
+             "max_threshold_increase_pp"),
+            ({"max_bound_drop_pp": math.nan}, "max_bound_drop_pp"),
+            ({"max_bound_drop_pp": -1.0}, "max_bound_drop_pp")]:
+        with pytest.raises(InputContractError, match=name):
+            compare_scenarios(base, regr, **kw)
+
+def test_gate_allow_flag_string_refused_not_truthy():
+    import math
+    import pytest
+    from wadishield.gate import compare_scenarios, load_scenario
+    root = os.path.join(os.path.dirname(__file__), "..", "examples",
+                        "ci-gate")
+    base = load_scenario(os.path.join(root, "baseline.json"))
+    regr = load_scenario(os.path.join(root, "regressed.json"))
+    with pytest.raises(InputContractError,
+                       match="allow_protective_change"):
+        compare_scenarios(base, regr, allow_protective_change="false")
+    # The full 0.6.0 disarm combination is refused, never a pass.
+    with pytest.raises(InputContractError):
+        compare_scenarios(base, regr, max_tier_drop=math.nan,
+                          max_threshold_increase_pp=math.nan,
+                          max_bound_drop_pp=math.inf,
+                          allow_protective_change="false")
+
+def test_gate_controls_unchanged_after_param_contract():
+    from wadishield.gate import compare_scenarios, load_scenario
+    root = os.path.join(os.path.dirname(__file__), "..", "examples",
+                        "ci-gate")
+    base = load_scenario(os.path.join(root, "baseline.json"))
+    regr = load_scenario(os.path.join(root, "regressed.json"))
+    assert compare_scenarios(base, dict(base))["passed"]
+    bad = compare_scenarios(base, regr)
+    assert not bad["passed"] and len(bad["violations"]) == 5
+    allowed = compare_scenarios(base, regr,
+                                allow_protective_change=True)
+    assert not allowed["passed"] and len(allowed["violations"]) == 3
+    # Explicit large finite thresholds remain an operator choice.
+    explicit = compare_scenarios(
+        base, regr, max_tier_drop=99,
+        max_threshold_increase_pp=1000.0, max_bound_drop_pp=1000.0,
+        allow_protective_change=True)
+    assert explicit["passed"]
