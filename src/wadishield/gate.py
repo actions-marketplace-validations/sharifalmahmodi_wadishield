@@ -106,10 +106,37 @@ def _weakenings(base, cand):
     return out
 
 
+def _validate_gate_params(max_tier_drop, max_threshold_increase_pp,
+                          max_bound_drop_pp, allow_protective_change):
+    """Gate parameters are part of the contract (0.7.0): on 0.6.0 a NaN
+    or inf threshold silently removed its own check and the string
+    "false" for allow_protective_change suppressed the named
+    weakenings, so the regressed fixture passed with zero violations.
+    Refuse invalid values by parameter name before scoring; explicit
+    large finite thresholds remain an operator choice."""
+    if isinstance(max_tier_drop, bool) \
+            or not isinstance(max_tier_drop, int) or max_tier_drop < 0:
+        raise InputContractError(
+            f"max_tier_drop={max_tier_drop!r} must be an integer >= 0")
+    for name, v in (("max_threshold_increase_pp",
+                     max_threshold_increase_pp),
+                    ("max_bound_drop_pp", max_bound_drop_pp)):
+        if isinstance(v, bool) or not isinstance(v, (int, float)) \
+                or not math.isfinite(v) or v < 0:
+            raise InputContractError(
+                f"{name}={v!r} must be a finite number >= 0")
+    if not isinstance(allow_protective_change, bool):
+        raise InputContractError(
+            f"allow_protective_change={allow_protective_change!r} "
+            "must be true/false")
+
+
 def compare_scenarios(base, cand, *, max_tier_drop=0,
                       max_threshold_increase_pp=1.0,
                       max_bound_drop_pp=2.0,
                       allow_protective_change=False):
+    _validate_gate_params(max_tier_drop, max_threshold_increase_pp,
+                          max_bound_drop_pp, allow_protective_change)
     for field in ("rain", "area_km2", "aridity", "day_of_year", "place"):
         if base[field] != cand[field]:
             raise InputContractError(
