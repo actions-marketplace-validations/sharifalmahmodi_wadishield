@@ -1,4 +1,28 @@
 # Changelog
+## 0.7.0 — 2026-12-30
+Gate contract: compare_scenarios validates its own gate parameters
+before scoring and refuses invalid values by parameter name
+(InputContractError, CLI exit 3) — max_tier_drop an integer >= 0
+(bool/float/string refused), max_threshold_increase_pp and
+max_bound_drop_pp finite numbers >= 0 (bool/NaN/inf/string refused),
+allow_protective_change a real bool. Measured live on unmodified
+0.6.0 with the shipped fixtures (baseline CLOSE p=0.5567, regressed
+five violations): the regressed candidate passed with zero violations
+under max_tier_drop=NaN, max_threshold_increase_pp=NaN,
+max_bound_drop_pp=inf, allow_protective_change="false" (the truthy
+string alone suppressed both protective weakenings, 5 -> 3); a single
+NaN/inf threshold silently removed its own check (5 -> 4); string
+thresholds crashed unnamed (TypeError); max_tier_drop=True acted as 1.
+CLI: single --max-threshold-increase-pp nan exited 1 with that check
+silently disarmed, the full disarm combination printed GATE PASS
+exit 0. After: invalid parameters 20/20 refused by name, CLI nan/inf/
+negative exit 3 including the full combination, controls unchanged
+(identical passes, regressed fails with the same five violations,
+allow_protective_change=True leaves three). Residual declared:
+explicit large finite thresholds remain an operator choice and can
+still pass a weakened candidate when declared in finite numbers.
+Headline metrics unchanged, declared not re-run. Evidence:
+docs/gate-contract.json.
 ## 0.6.0 — 2026-12-27
 CI crossing-safety gate: `wadishield gate --baseline --candidate`
 assesses both scenarios on the identical storm/basin/day (differences

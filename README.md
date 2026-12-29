@@ -162,6 +162,30 @@ unchanged, declared not re-run. Evidence:
 ![CI gate](docs/screenshots/08-ci-gate.png)
 *Rendering of real gate output (docs/ci-gate.json).*
 
+## 0.7.0 — the gate's own parameters are part of the contract
+
+The 0.6.0 gate validated the scenarios but not its own thresholds.
+Measured live on 0.6.0: the weakened candidate **passed with zero
+violations** under `max_tier_drop=NaN`,
+`max_threshold_increase_pp=NaN`, `max_bound_drop_pp=inf`,
+`allow_protective_change="false"` — the truthy string alone suppressed
+both named protective weakenings (5→3 violations), a single NaN/inf
+threshold silently removed its own check (5→4), string thresholds
+crashed unnamed, and the CLI full-disarm combination printed
+`GATE PASS`, exit 0. 0.7.0 validates the gate parameters before
+scoring and refuses invalid values **by parameter name** (CLI exit 3):
+`max_tier_drop` an integer ≥0, the pp thresholds finite numbers ≥0,
+`allow_protective_change` a real bool. Invalid parameters 20/20
+refused by name; controls unchanged (identical passes, weakened fails
+with the same five violations). Declared residual: explicit large
+*finite* thresholds remain an operator choice. Headline LOBO metrics
+unchanged, declared not re-run. Evidence:
+[docs/gate-contract.json](docs/gate-contract.json), rerun with
+`scripts/gate_contract_benchmark.py`.
+
+![Gate contract](docs/screenshots/09-gate-contract.png)
+*Rendering of real benchmark/CLI output (docs/gate-contract.json).*
+
 ## How it works
 - **Modified known algorithm:** SCS Curve Number runoff with CN driven by a
   Wadi Memory Index (evaporation-decayed antecedent rain) — dry beds absorb,
