@@ -383,12 +383,17 @@ def test_hostile_json_text_refused_by_name(tmp_path):
                         "ci-gate")
     text = open(os.path.join(root, "baseline.json"),
                 encoding="utf-8").read()
+    import re as _re
+    def swap(pattern, repl):
+        out, n = _re.subn(pattern, lambda m: repl, text, count=1)
+        assert n == 1 and out != text, pattern
+        return out
     cases = [
-        text.replace('"cost_ratio": 20', '"cost_ratio": NaN'),
-        text.replace('"cost_ratio": 20', '"cost_ratio": 1e999'),
-        text.replace('"cost_ratio": 20', '"cost_ratio": ' + "9" * 5000),
+        swap(r'"cost_ratio"\s*:\s*20', '"cost_ratio": NaN'),
+        swap(r'"cost_ratio"\s*:\s*20', '"cost_ratio": 1e999'),
+        swap(r'"cost_ratio"\s*:\s*20', '"cost_ratio": ' + "9" * 5000),
         '{"rain": ' + "[" * 10000 + "]" * 10000 + "}",
-        text.replace('"place": "Wadi crossing"', '"place": "\\ud800"'),
+        swap(r'"place"\s*:\s*"Wadi crossing"', r'"place": "\ud800"'),
         b'{"rain": [0], "place": "\xff\xfe"}',
     ]
     for case in cases:
