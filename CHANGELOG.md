@@ -1,4 +1,30 @@
 # Changelog
+## 0.8.0 — 2026-12-30
+Strict text doors: both JSON doors (gate scenario, model artifact)
+parse through strictjson.parse_json_strict and refuse by name
+duplicate keys at any depth (incl. escaped spellings and identical
+values), NaN/Infinity/-Infinity tokens, float overflow (1e999),
+integers over 30 digits, nesting over 100, invalid UTF-8 and lone
+surrogates; backtest CSV duplicate header columns / invalid UTF-8 /
+missing file and repeated CLI options are refused by name (exit 3).
+Measured live on unmodified 0.7.0: a candidate scenario carrying
+"cost_ratio": 0.8 then "cost_ratio": 20 loaded as 20 and the gate
+PASSED with zero violations (plain json.load last-wins; escaped
+"cost\u005fratio" duplicated the same way); a model.json with a
+duplicate acc (delta 0.0 first) or duplicate sha256 (bogus first)
+loaded with the checksum still verifying, since it covers the
+collapsed parsed dict; 5000-digit ints, depth-10000 nesting and
+invalid UTF-8 crashed unnamed, a lone surrogate loaded silently;
+backtest CSV duplicated rain_1d header exited 0 dropping the first
+column; --cost-ratio 20 --cost-ratio 0.8 flipped CLOSE -> OPEN
+exit 0. NaN/Infinity/1e999 in known fields were already refused
+downstream and are now refused at the door by token name too.
+After: bars B1-B5 pass, controls byte-identical (canonical assess
+stdout sha256 a5ee7ef7... unchanged from 0.7.0, identical gate PASS,
+regressed five violations). Residuals declared: identical-value
+duplicates refused too; dict-level APIs bypass the text door by
+construction; repeated boolean flags refused. Headline LOBO metrics
+unchanged, declared not re-run. Evidence: docs/text-door.json.
 ## 0.7.0 — 2026-12-30
 Gate contract: compare_scenarios validates its own gate parameters
 before scoring and refuses invalid values by parameter name

@@ -186,6 +186,37 @@ unchanged, declared not re-run. Evidence:
 ![Gate contract](docs/screenshots/09-gate-contract.png)
 *Rendering of real benchmark/CLI output (docs/gate-contract.json).*
 
+## 0.8.0 — a file must not say two things at once
+
+Both JSON doors used plain `json.load`, which silently keeps only the
+last of duplicate keys. Measured live on 0.7.0: a candidate scenario
+carrying `"cost_ratio": 0.8` first and `"cost_ratio": 20` second
+loaded as 20 and the CI gate **passed with zero violations** — the
+weakened value an auditor reads first never reached the result (the
+escaped spelling `"cost\u005fratio"` duplicated the same way). A
+`model.json` with a duplicate `acc` (delta 0.0 first) or duplicate
+`sha256` (bogus first) loaded with the checksum still verifying,
+because the checksum covers the already-collapsed parsed dict.
+5000-digit integers, depth-10000 nesting and invalid UTF-8 crashed
+unnamed; a lone surrogate loaded silently; a duplicated `rain_1d`
+CSV header exited 0 dropping the first column; and
+`--cost-ratio 20 --cost-ratio 0.8` flipped CLOSE → OPEN, exit 0.
+0.8.0 parses every text door strictly and refuses **by name**
+(exit 3): duplicate keys at any depth (escaped and identical-value
+included), `NaN`/`Infinity`/`1e999` tokens, oversized integers,
+deep nesting, invalid UTF-8, lone surrogates, duplicate CSV headers
+and repeated CLI options. Controls are byte-identical to 0.7.0
+(canonical assess output sha256 `a5ee7ef7…`). Declared residuals:
+identical-value duplicates are refused too, and the dict-level APIs
+bypass the text door by construction. Headline LOBO metrics
+unchanged, declared not re-run. Evidence:
+[docs/text-door.json](docs/text-door.json), rerun with
+`scripts/text_door_benchmark.py`.
+
+![Text door](docs/screenshots/10-text-door.png)
+*PIL rendering of real benchmark output (docs/text-door.json), labelled
+in the image — not a terminal screenshot.*
+
 ## How it works
 - **Modified known algorithm:** SCS Curve Number runoff with CN driven by a
   Wadi Memory Index (evaporation-decayed antecedent rain) — dry beds absorb,
