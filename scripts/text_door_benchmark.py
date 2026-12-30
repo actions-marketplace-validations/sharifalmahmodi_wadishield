@@ -48,6 +48,7 @@ Writes docs/text-door.json; exits 1 if any bar fails."""
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -138,6 +139,14 @@ out = {"legacy_0.7.0_measured": {
        "fixed_0.8.0": {}}
 fixed = out["fixed_0.8.0"]
 
+
+def swap(text, pattern, repl):
+    """Regex swap that fails loudly if the fixture formatting differs
+    (the GitHub copy of baseline.json is minified, local is pretty)."""
+    out, n = re.subn(pattern, lambda m: repl, text, count=1)
+    assert n == 1 and out != text, pattern
+    return out
+
 # B1: gate scenario door.
 b1_cases = {
     "dup_cost_ratio_0.8_then_20": dup_scenario("cost_ratio", 0.8, 20),
@@ -151,11 +160,10 @@ b1_cases = {
     "dup_assume_dry_history": dup_scenario("assume_dry_history",
                                            False, True),
     "dup_et0_null_then_measured": dup_scenario("et0", None, BASE["et0"]),
-    "nan_cost_ratio": BASE_TEXT.replace('"cost_ratio": 20',
-                                        '"cost_ratio": NaN'),
-    "infinity_cost_ratio": BASE_TEXT.replace('"cost_ratio": 20',
+    "nan_cost_ratio": swap(BASE_TEXT, r'"cost_ratio"\s*:\s*20', '"cost_ratio": NaN'),
+    "infinity_cost_ratio": swap(BASE_TEXT, r'"cost_ratio"\s*:\s*20',
                                              '"cost_ratio": Infinity'),
-    "overflow_cost_ratio": BASE_TEXT.replace('"cost_ratio": 20',
+    "overflow_cost_ratio": swap(BASE_TEXT, r'"cost_ratio"\s*:\s*20',
                                              '"cost_ratio": 1e999'),
 }
 b1 = {name: gate_outcome(text) for name, text in b1_cases.items()}
@@ -184,11 +192,11 @@ bar2 = all(v["outcome"] == "refused" for v in b2.values())
 big = "9" * 5000
 deep = "[" * 10000 + "]" * 10000
 b3_gate = {
-    "int_5000_digit": gate_outcome(BASE_TEXT.replace(
-        '"cost_ratio": 20', '"cost_ratio": ' + big)),
+    "int_5000_digit": gate_outcome(swap(BASE_TEXT, r'"cost_ratio"\s*:\s*20',
+                          '"cost_ratio": ' + big)),
     "nesting_depth_10000": gate_outcome('{"rain": ' + deep + "}"),
-    "lone_surrogate_place": gate_outcome(BASE_TEXT.replace(
-        '"place": "Wadi crossing"', '"place": "\\ud800"')),
+    "lone_surrogate_place": gate_outcome(swap(BASE_TEXT, r'"place"\s*:\s*"Wadi crossing"',
+                          r'"place": "\ud800"')),
 }
 # invalid UTF-8 needs a bytes file, not the str path above
 try:
