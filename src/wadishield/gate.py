@@ -12,12 +12,12 @@ protection weakens or tier/threshold/bound regress beyond thresholds.
 """
 from __future__ import annotations
 
-import json
 import math
 
 from .features import InputContractError
 from .model import assess, model
 from .policy import decide
+from .strictjson import parse_json_strict
 
 _KEYS = {"rain", "et0", "area_km2", "aridity", "day_of_year", "place",
          "cost_ratio", "assume_dry_history"}
@@ -38,14 +38,19 @@ def _num_list(name, v, path):
 
 
 def load_scenario(path):
+    # Strict text door (0.8.0): duplicate keys, NaN/Infinity/overflow
+    # tokens, oversized ints, deep nesting, invalid UTF-8 and lone
+    # surrogates are refused by name instead of silently last-wins
+    # or crashing unnamed (see strictjson.py).
     try:
-        with open(path, encoding="utf-8") as fh:
-            data = json.load(fh)
+        with open(path, "rb") as fh:
+            raw = fh.read()
     except FileNotFoundError:
         raise InputContractError(f"scenario file not found: {path}") from None
-    except json.JSONDecodeError as exc:
+    except OSError as exc:
         raise InputContractError(
-            f"scenario {path}: invalid JSON ({exc})") from None
+            f"scenario file unreadable: {path} ({exc})") from None
+    data = parse_json_strict(raw, f"scenario {path}", InputContractError)
     if not isinstance(data, dict) or set(data) - _KEYS:
         raise InputContractError(
             f"scenario {path}: expected object with only "

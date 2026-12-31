@@ -12,6 +12,9 @@
 - **Rollback:** model artifact is versioned JSON; pin the previous release
   tag to revert. Decisions are reproducible from inputs + audit hash.
 - **Security:** zero runtime dependencies, no network, no secrets, inputs
-  are numbers only; HTML sheet escapes all text.
+  are numbers only; HTML sheet escapes all text. Text doors are strict
+  (0.8.0): duplicate JSON keys / CSV headers / CLI options, NaN/Infinity
+  tokens, oversized integers, deep nesting, invalid UTF-8 and lone
+  surrogates are refused by name (exit 3), never silently last-wins.
 - **Support/SLA (open core):** community issues on GitHub; paid calibration
   packs carry their own terms. No uptime claim for the open tool.

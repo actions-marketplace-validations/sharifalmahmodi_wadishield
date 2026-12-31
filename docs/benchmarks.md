@@ -70,3 +70,17 @@ declared; after the fix window invariance is exact (max |dp| 0.0).
 Invalid probes (NaN/inf cost, blank token, string/bool series, NaN
 feature) all refused by name. Full output: docs/window-contract.json,
 rerun scripts/window_contract_benchmark.py.
+
+## Text-door contract (0.8.0)
+Both JSON doors used plain json.load (duplicate keys silently
+last-wins). Measured on unmodified 0.7.0: gate candidate with
+duplicate cost_ratio 0.8-then-20 loaded as 20 and passed with zero
+violations; escaped-key and identical-value duplicates loaded;
+model.json duplicate acc/sha256 (weakened/bogus first) loaded with
+checksum verifying; 5000-digit int, depth-10000 nesting, invalid
+UTF-8 unnamed crashes; lone surrogate loaded; backtest CSV duplicate
+header exit 0; repeated --cost-ratio flipped CLOSE -> OPEN exit 0.
+Pre-registered bars B1-B5 (gate door, model door, hostile text,
+CSV/CLI-option doors, byte-identical controls) all pass after the
+strict loader. Rerun scripts/text_door_benchmark.py, raw
+docs/text-door.json. Headline LOBO metrics not re-run.

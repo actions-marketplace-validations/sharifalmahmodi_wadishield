@@ -334,3 +334,98 @@ def test_gate_controls_unchanged_after_param_contract():
         max_threshold_increase_pp=1000.0, max_bound_drop_pp=1000.0,
         allow_protective_change=True)
     assert explicit["passed"]
+
+def _scenario_text(tmp_path, text):
+    p = tmp_path / "cand.json"
+    p.write_bytes(text if isinstance(text, bytes) else text.encode())
+    return str(p)
+
+def test_gate_duplicate_keys_refused_by_name(tmp_path):
+    import json as _json
+    import pytest
+    from wadishield.gate import load_scenario
+    root = os.path.join(os.path.dirname(__file__), "..", "examples",
+                        "ci-gate")
+    base = _json.load(open(os.path.join(root, "baseline.json")))
+    rest = {k: v for k, v in base.items() if k != "cost_ratio"}
+    # Weakening hidden behind a duplicate (0.7.0: loaded as 20, PASS).
+    dup = ('{"cost_ratio": 0.8, ' + _json.dumps(rest)[1:-1]
+           + ', "cost_ratio": 20}')
+    with pytest.raises(InputContractError, match="cost_ratio"):
+        load_scenario(_scenario_text(tmp_path, dup))
+    escaped = ('{"cost_ratio": 20, ' + _json.dumps(rest)[1:-1]
+               + ', "cost\\u005fratio": 0.8}')
+    with pytest.raises(InputContractError, match="duplicate"):
+        load_scenario(_scenario_text(tmp_path, escaped))
+    identical = ('{"cost_ratio": 20, ' + _json.dumps(rest)[1:-1]
+                 + ', "cost_ratio": 20}')
+    with pytest.raises(InputContractError, match="duplicate"):
+        load_scenario(_scenario_text(tmp_path, identical))
+
+def test_model_duplicate_keys_refused_despite_checksum():
+    import pytest
+    from wadishield.model import ModelContractError, parse_model_artifact
+    path = os.path.join(os.path.dirname(__file__), "..", "src",
+                        "wadishield", "data", "model.json")
+    text = open(path, encoding="utf-8").read()
+    dup_acc = '{"acc": {"delta": 0.0}, ' + text.strip()[1:]
+    with pytest.raises(ModelContractError, match="acc"):
+        parse_model_artifact(dup_acc.encode())
+    dup_sha = '{"sha256": "' + "0" * 64 + '", ' + text.strip()[1:]
+    with pytest.raises(ModelContractError, match="sha256"):
+        parse_model_artifact(dup_sha.encode())
+    assert parse_model_artifact(text.encode())["acc"]["delta"] > 0
+
+def test_hostile_json_text_refused_by_name(tmp_path):
+    import pytest
+    from wadishield.gate import load_scenario
+    root = os.path.join(os.path.dirname(__file__), "..", "examples",
+                        "ci-gate")
+    text = open(os.path.join(root, "baseline.json"),
+                encoding="utf-8").read()
+    import re as _re
+    def swap(pattern, repl):
+        out, n = _re.subn(pattern, lambda m: repl, text, count=1)
+        assert n == 1 and out != text, pattern
+        return out
+    cases = [
+        swap(r'"cost_ratio"\s*:\s*20', '"cost_ratio": NaN'),
+        swap(r'"cost_ratio"\s*:\s*20', '"cost_ratio": 1e999'),
+        swap(r'"cost_ratio"\s*:\s*20', '"cost_ratio": ' + "9" * 5000),
+        '{"rain": ' + "[" * 10000 + "]" * 10000 + "}",
+        swap(r'"place"\s*:\s*"Wadi crossing"', r'"place": "\ud800"'),
+        b'{"rain": [0], "place": "\xff\xfe"}',
+    ]
+    for case in cases:
+        with pytest.raises(InputContractError):
+            load_scenario(_scenario_text(tmp_path, case))
+
+def test_csv_and_cli_option_doors_refused(tmp_path, capsys):
+    from wadishield.cli import main
+    dup_csv = tmp_path / "bt.csv"
+    dup_csv.write_text("rain_1d,rain_1d,place\n35,0,A\n")
+    assert main(["backtest", str(dup_csv)]) == 3
+    assert "rain_1d" in capsys.readouterr().err
+    assert main(["backtest", str(tmp_path / "nope.csv")]) == 3
+    rain = ",".join(["0"] * 20 + ["35"])
+    # 0.7.0: silently last-won, CLOSE -> OPEN exit 0.
+    assert main(["assess", "--rain", rain, "--cost-ratio", "20",
+                 "--cost-ratio", "0.8"]) == 3
+    assert "cost-ratio" in capsys.readouterr().err
+
+def test_text_door_controls_unchanged(tmp_path, capsys):
+    import hashlib
+    from wadishield.cli import main
+    from wadishield.gate import compare_scenarios, load_scenario
+    root = os.path.join(os.path.dirname(__file__), "..", "examples",
+                        "ci-gate")
+    base = load_scenario(os.path.join(root, "baseline.json"))
+    regr = load_scenario(os.path.join(root, "regressed.json"))
+    assert compare_scenarios(base, dict(base))["passed"]
+    assert len(compare_scenarios(base, regr)["violations"]) == 5
+    rain = ",".join(str(x) for x in base["rain"])
+    et0 = ",".join(str(x) for x in base["et0"])
+    assert main(["assess", "--rain", rain, "--et0", et0]) == 0
+    out = capsys.readouterr().out
+    assert hashlib.sha256(out.encode()).hexdigest() == (
+        "a5ee7ef7d16d6dbcc693aea5b7b692b553b6ca9dcedcb534fc90b2698ad46ce1")

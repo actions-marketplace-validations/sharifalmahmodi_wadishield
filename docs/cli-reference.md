@@ -16,8 +16,12 @@
   name otherwise); exit 1 naming protective weakenings (cost_ratio
   lowered, measured ET0 dropped, assume_dry_history newly declared),
   tier downgrade, threshold rise or safety-bound drop beyond limits;
-  exit 0 on pass.
+  exit 0 on pass. Scenario JSON is parsed strictly (0.8.0): duplicate
+  keys, NaN/Infinity/overflow tokens, oversized integers, deep nesting,
+  invalid UTF-8 and lone surrogates are refused by name, exit 3; repeated
+  CLI options are refused by name, exit 3 (all commands).
 - `wadishield info` — model version, basins, ACC parameters, danger def.
-- `wadishield backtest file.csv` — row/column sanity; full reproducible
-  backtest is `scripts/train.py` (see benchmarks).
+- `wadishield backtest file.csv` — row/column sanity; duplicate header
+  columns, invalid UTF-8 and a missing file are refused by name, exit 3
+  (0.8.0); full reproducible backtest is `scripts/train.py` (see benchmarks).
 Rain series: daily mm oldest..newest, last value = today/forecast day.

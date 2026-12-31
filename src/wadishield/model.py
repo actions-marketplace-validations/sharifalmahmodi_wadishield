@@ -12,6 +12,7 @@ one-field mutations silently scored; 6 dropped a CLOSE example to OPEN).
 from __future__ import annotations
 import hashlib, json, math, os
 from .features import FEATURE_NAMES, build_features, vector
+from .strictjson import parse_json_strict
 
 class ModelContractError(ValueError):
     """Model artifact violates the integrity contract; message names the field."""
@@ -94,10 +95,19 @@ def validate_model(m) -> dict:
             "recorded checksum (corrupted or edited after export)")
     return m
 
+def parse_model_artifact(raw: bytes) -> dict:
+    """Strict text door (0.8.0) + integrity contract for model.json
+    bytes. Duplicate keys are refused before parsing collapses them:
+    on 0.7.0 a duplicate acc/sha256 loaded with the checksum still
+    verifying, because it covers the parsed dict (see strictjson.py).
+    """
+    return validate_model(
+        parse_json_strict(raw, "model artifact", ModelContractError))
+
 def _load():
     path = os.path.join(os.path.dirname(__file__), "data", "model.json")
-    with open(path, encoding="utf-8") as f:
-        return validate_model(json.load(f))
+    with open(path, "rb") as f:
+        return parse_model_artifact(f.read())
 
 _MODEL = None
 def model():

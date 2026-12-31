@@ -1,0 +1,169 @@
+{
+ "legacy_0.7.0_measured": {
+  "gate_dup_cost_ratio_0.8_then_20": "loaded as 20, GATE PASS, 0 violations (weakening hidden)",
+  "gate_dup_cost_ratio_20_then_0.8": "loaded as 0.8, fail, 2 violations",
+  "gate_escaped_dup_cost_ratio": "loaded as 0.8 silently",
+  "gate_identical_dup_cost_ratio": "loaded silently",
+  "gate_dup_assume_dry_history_false_true": "loaded as true",
+  "model_dup_acc_delta0_then_real": "loaded, checksum verified",
+  "model_dup_sha256_bogus_then_real": "loaded, checksum verified",
+  "model_nested_dup_acc_delta_0_then_real": "loaded, checksum verified",
+  "nan_infinity_1e999_known_fields": "already refused downstream by finite checks",
+  "int_5000_digit": "unnamed ValueError (conversion limit)",
+  "nesting_depth_10000": "RecursionError traceback",
+  "invalid_utf8": "UnicodeDecodeError",
+  "lone_surrogate_place": "loaded silently",
+  "backtest_dup_header_rain_1d": "exit 0, first column dropped",
+  "backtest_invalid_utf8_or_missing": "traceback, exit 1",
+  "assess_dup_cost_ratio_20_then_0.8": "CLOSE -> OPEN, exit 0 (silent last-wins)"
+ },
+ "fixed_0.8.0": {
+  "B1_gate_door": {
+   "dup_cost_ratio_0.8_then_20": {
+    "outcome": "refused",
+    "error": "scenario /tmp/wadishield-text-door-ci_j3b8r/cand.json: duplicate JSON key 'cost_ratio' refused (plain parsers silently keep only the last value)"
+   },
+   "dup_cost_ratio_20_then_0.8": {
+    "outcome": "refused",
+    "error": "scenario /tmp/wadishield-text-door-ci_j3b8r/cand.json: duplicate JSON key 'cost_ratio' refused (plain parsers silently keep only the last value)"
+   },
+   "escaped_dup_cost_ratio": {
+    "outcome": "refused",
+    "error": "scenario /tmp/wadishield-text-door-ci_j3b8r/cand.json: duplicate JSON key 'cost_ratio' refused (plain parsers silently keep only the last value)"
+   },
+   "identical_dup_cost_ratio": {
+    "outcome": "refused",
+    "error": "scenario /tmp/wadishield-text-door-ci_j3b8r/cand.json: duplicate JSON key 'cost_ratio' refused (plain parsers silently keep only the last value)"
+   },
+   "dup_assume_dry_history": {
+    "outcome": "refused",
+    "error": "scenario /tmp/wadishield-text-door-ci_j3b8r/cand.json: duplicate JSON key 'assume_dry_history' refused (plain parsers silently keep only the last value)"
+   },
+   "dup_et0_null_then_measured": {
+    "outcome": "refused",
+    "error": "scenario /tmp/wadishield-text-door-ci_j3b8r/cand.json: duplicate JSON key 'et0' refused (plain parsers silently keep only the last value)"
+   },
+   "nan_cost_ratio": {
+    "outcome": "refused",
+    "error": "scenario /tmp/wadishield-text-door-ci_j3b8r/cand.json: JSON constant NaN refused (not a finite number)"
+   },
+   "infinity_cost_ratio": {
+    "outcome": "refused",
+    "error": "scenario /tmp/wadishield-text-door-ci_j3b8r/cand.json: JSON constant Infinity refused (not a finite number)"
+   },
+   "overflow_cost_ratio": {
+    "outcome": "refused",
+    "error": "scenario /tmp/wadishield-text-door-ci_j3b8r/cand.json: JSON number 1e999 overflows to a non-finite value refused"
+   }
+  },
+  "B2_model_door": {
+   "dup_acc": {
+    "outcome": "refused",
+    "error": "model artifact: duplicate JSON key 'acc' refused (plain parsers silently keep only the last value)"
+   },
+   "dup_sha256": {
+    "outcome": "refused",
+    "error": "model artifact: duplicate JSON key 'sha256' refused (plain parsers silently keep only the last value)"
+   },
+   "nested_dup_acc_delta": {
+    "outcome": "refused",
+    "error": "model artifact: duplicate JSON key 'delta' refused (plain parsers silently keep only the last value)"
+   },
+   "nan_init_log_odds": {
+    "outcome": "refused",
+    "error": "model artifact: JSON constant NaN refused (not a finite number)"
+   },
+   "overflow_init_log_odds": {
+    "outcome": "refused",
+    "error": "model artifact: JSON number 1e999 overflows to a non-finite value refused"
+   }
+  },
+  "B3_hostile": {
+   "gate": {
+    "int_5000_digit": {
+     "outcome": "refused",
+     "error": "scenario /tmp/wadishield-text-door-ci_j3b8r/cand.json: JSON integer with more than 30 digits refused"
+    },
+    "nesting_depth_10000": {
+     "outcome": "refused",
+     "error": "scenario /tmp/wadishield-text-door-ci_j3b8r/cand.json: JSON nesting deeper than 100 levels refused"
+    },
+    "lone_surrogate_place": {
+     "outcome": "refused",
+     "error": "scenario /tmp/wadishield-text-door-ci_j3b8r/cand.json: lone surrogate in JSON string refused (not valid Unicode text)"
+    },
+    "invalid_utf8": {
+     "outcome": "refused",
+     "error": "scenario /tmp/wadishield-text-door-ci_j3b8r/bad.json: invalid UTF-8 ('utf-8' codec can't decode byte 0xff in position 24: invalid start byte)"
+    }
+   },
+   "model": {
+    "int_5000_digit": {
+     "outcome": "refused",
+     "error": "model artifact: JSON integer with more than 30 digits refused"
+    },
+    "nesting_depth_10000": {
+     "outcome": "refused",
+     "error": "model artifact: JSON nesting deeper than 100 levels refused"
+    },
+    "invalid_utf8": {
+     "outcome": "refused",
+     "error": "model artifact: invalid UTF-8 ('utf-8' codec can't decode byte 0xff in position 13: invalid start byte)"
+    },
+    "lone_surrogate": {
+     "outcome": "refused",
+     "error": "model artifact: lone surrogate in JSON string refused (not valid Unicode text)"
+    }
+   },
+   "gate_cli_dup": {
+    "exit": 3,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "output": "gate refusal: scenario /tmp/wadishield-text-door-ci_j3b8r/dup.json: duplicate JSON key 'cost_ratio' refused (plain parsers silently keep only the last value)"
+   }
+  },
+  "B4_other_doors": {
+   "backtest_dup_header": {
+    "exit": 3,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "output": "input contract error: backtest CSV /tmp/wadishield-text-door-ci_j3b8r/bt.csv: duplicate header column(s) ['rain_1d'] refused (only the last would be kept)"
+   },
+   "backtest_invalid_utf8": {
+    "exit": 3,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "output": "input contract error: backtest CSV /tmp/wadishield-text-door-ci_j3b8r/bt2.csv: 'utf-8' codec can't decode byte 0xff in position 8: invalid start byte"
+   },
+   "backtest_missing_file": {
+    "exit": 3,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "output": "input contract error: backtest CSV not found: /tmp/wadishield-text-door-ci_j3b8r/nope.csv"
+   },
+   "assess_dup_cost_ratio": {
+    "exit": 3,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "output": "input contract error: option --cost-ratio given more than once; repeated options are refused instead of silently keeping only the last value"
+   },
+   "gate_dup_baseline_flag": {
+    "exit": 3,
+    "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "output": "input contract error: option --baseline given more than once; repeated options are refused instead of silently keeping only the last value"
+   }
+  },
+  "B5_controls": {
+   "assess_stdout_sha256": "a5ee7ef7d16d6dbcc693aea5b7b692b553b6ca9dcedcb534fc90b2698ad46ce1",
+   "assess_sha256_0.7.0": "a5ee7ef7d16d6dbcc693aea5b7b692b553b6ca9dcedcb534fc90b2698ad46ce1",
+   "info_stdout_sha256": "ed3af644fcd3934cbdfaea7e7809c0c611a97021f5515db9897848bde59bb838",
+   "info_sha256_0.7.0": "ed3af644fcd3934cbdfaea7e7809c0c611a97021f5515db9897848bde59bb838",
+   "gate_identical_passed": true,
+   "gate_regressed_violations": 5,
+   "shipped_model_loaded": "loaded"
+  },
+  "bars": {
+   "B1_gate_door_refuses_duplicates_and_tokens": true,
+   "B2_model_door_refuses_duplicates_and_tokens": true,
+   "B3_hostile_text_named_refusal_exit_3": true,
+   "B4_csv_and_cli_option_doors": true,
+   "B5_controls_byte_identical": true
+  },
+  "residual": "Identical-value duplicate keys are refused too (a file that says the same thing twice is still ambiguous to other parsers). The dict-level APIs (compare_scenarios/validate_model on already-parsed dicts) bypass the text door by construction. Repeated CLI options are refused, including repeated boolean flags. Headline LOBO metrics unchanged, not re-run."
+ }
+}
